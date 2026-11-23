@@ -13,7 +13,7 @@ const setup = function () {
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(screen.width, screen.height, "Flood Fold");
   r.SetTargetFPS(60);
-  g.loadLevel(board, 5);
+  g.loadLevel(board, 1);
 
   return {
     screen,
@@ -103,7 +103,6 @@ const drawPixels = function (pixels, colors, screen, left) {
         width + 2 * border, pixels.height + 2 * border, screen.ink
       );
     }
-
     r.DrawRectangle(x, pixels.top, width, pixels.height, colors[i]);
   }
 }

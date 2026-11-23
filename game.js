@@ -60,8 +60,8 @@ const getCells = function (level) {
       "3333311100031111000011110000111100000111";
   }
 
-    return "2222000022222111300001333300033331110333" +
-      "3111203332222000222200002222000222202222";
+  return "2222000022222111300001333300033331110333" +
+    "3111203332222000222200002222000222202222";
 
 }
 
@@ -137,7 +137,6 @@ const paint = function (board, picked, mouseX, mouseY) {
 
 const pickPixel = function (pixels, left, mouseX) {
   const number = Math.floor((mouseX - left) / pixels.width);
-
   if (number >= 0 && number < pixels.count) {
     pixels.picked = number;
   }
