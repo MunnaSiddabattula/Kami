@@ -1,6 +1,6 @@
 const r = require("raylib");
 const g = require("./game");
-const c = require("./levelEditor");
+const c = require("./create");
 const m = require("./menu");
 
 const scenes = {

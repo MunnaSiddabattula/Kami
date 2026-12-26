@@ -1,28 +1,29 @@
 const r = require("raylib");
 
-const createCreate = function (game, backToMenu) {
+const modes = {
+  edit: "edit",
+  test: "test",
+};
+
+const createLevelEditor = function (game, backToMenu) {
   const screen = game.screen;
 
-  let mode = "edit";
+  let mode = modes.edit;
   let draftCells = "";
   let draftLimit = 4;
 
   const start = function () {
-    mode = "edit";
+    mode = modes.edit;
     game.startBlank();
   };
 
   const changeLimit = function (step) {
-    const next = game.getLimit() + step;
-
-    if (next < 1 || next > 20) {
-      return;
-    }
-
-    game.setLimit(next);
+    game.setLimit(game.getLimit() + step);
   };
 
-  const submitDraft = function () {
+  // Only an unsolved board can become a test. The draft is kept so
+  // R and Esc can return to it.
+  const validateAndStartTest = function () {
     if (game.isSolved()) {
       return false;
     }
@@ -31,6 +32,10 @@ const createCreate = function (game, backToMenu) {
     draftLimit = game.getLimit();
     game.loadCells(draftCells, draftLimit);
     return true;
+  };
+
+  const restoreDraft = function () {
+    game.loadCells(draftCells, draftLimit);
   };
 
   const getTestStatus = function () {
@@ -45,7 +50,12 @@ const createCreate = function (game, backToMenu) {
     return "Solve it within the move limit.";
   };
 
-  const updateEdit = function () {
+  const updateEditorMode = function () {
+    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+      backToMenu();
+      return;
+    }
+
     if (r.IsKeyPressed(r.KEY_C)) {
       game.clearCells();
     }
@@ -58,17 +68,23 @@ const createCreate = function (game, backToMenu) {
       changeLimit(1);
     }
 
-    if (r.IsKeyPressed(r.KEY_ENTER) && submitDraft()) {
-      mode = "test";
+    if (r.IsKeyPressed(r.KEY_ENTER) && validateAndStartTest()) {
+      mode = modes.test;
       return;
     }
 
-    game.clickBoard(game.setCellAt);
+    game.handleBoardClick(game.setCellColorAt);
   };
 
-  const updateTest = function () {
+  const updateTestMode = function () {
+    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+      mode = modes.edit;
+      restoreDraft();
+      return;
+    }
+
     if (r.IsKeyPressed(r.KEY_R)) {
-      game.loadCells(draftCells, draftLimit);
+      restoreDraft();
     }
 
     if (r.IsKeyPressed(r.KEY_U)) {
@@ -76,21 +92,22 @@ const createCreate = function (game, backToMenu) {
     }
 
     if (r.IsKeyPressed(r.KEY_N) && game.isSolved()) {
-      game.saveLevel(draftCells, draftLimit);
-      backToMenu();
-      return;
+      if (game.saveLevel(draftCells, draftLimit)) {
+        backToMenu();
+        return;
+      }
     }
 
-    game.clickBoard(game.paintAt);
+    game.handleBoardClick(game.paintRegionAt);
   };
 
   const update = function () {
-    if (mode === "test") {
-      updateTest();
+    if (mode === modes.test) {
+      updateTestMode();
       return;
     }
 
-    updateEdit();
+    updateEditorMode();
   };
 
   const drawEditText = function () {
@@ -125,7 +142,7 @@ const createCreate = function (game, backToMenu) {
   };
 
   const draw = function () {
-    if (mode === "test") {
+    if (mode === modes.test) {
       drawTestText();
     } else {
       drawEditText();
@@ -142,5 +159,5 @@ const createCreate = function (game, backToMenu) {
 };
 
 module.exports = {
-  createCreate,
+  createLevelEditor,
 };
