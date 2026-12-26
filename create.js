@@ -1,180 +1,146 @@
 const r = require("raylib");
-const g = require("./game");
 
-const createDraft = function () {
-  return { cells: "", limit: 4 };
-};
+const createCreate = function (game, backToMenu) {
+  const screen = game.screen;
 
-const clearBoard = function (board) {
-  board.cells = "4".repeat(board.cols * board.rows);
-  board.previous = "";
-  board.moves = 0;
-};
+  let mode = "edit";
+  let draftCells = "";
+  let draftLimit = 4;
 
-const startCreate = function (board) {
-  clearBoard(board);
-  board.level = 0;
-  board.limit = 4;
-};
+  const start = function () {
+    mode = "edit";
+    game.startBlank();
+  };
 
-const setCell = function (board, col, row, color) {
-  if (col < 0 || col >= board.cols || row < 0 || row >= board.rows) {
-    return;
-  }
+  const changeLimit = function (step) {
+    const next = game.getLimit() + step;
 
-  const i = row * board.cols + col;
-  board.cells =
-    board.cells.slice(0, i) + String(color) + board.cells.slice(i + 1);
-};
+    if (next < 1 || next > 20) {
+      return;
+    }
 
-const changeLimit = function (board, step) {
-  const next = board.limit + step;
+    game.setLimit(next);
+  };
 
-  if (next < 1 || next > 20) {
-    return;
-  }
+  const submitDraft = function () {
+    if (game.isSolved()) {
+      return false;
+    }
 
-  board.limit = next;
-};
+    draftCells = game.getCells();
+    draftLimit = game.getLimit();
+    game.loadCells(draftCells, draftLimit);
+    return true;
+  };
 
-const resetDraft = function (board, draft) {
-  board.cells = draft.cells;
-  board.previous = "";
-  board.moves = 0;
-  board.limit = draft.limit;
-};
+  const getTestStatus = function () {
+    if (game.isSolved()) {
+      return "Solved! Press N to save this level.";
+    }
 
-const submitDraft = function (board, draft) {
-  if (g.isSolved(board)) {
-    return false;
-  }
+    if (game.hasLost()) {
+      return "Out of moves! R to reset";
+    }
 
-  draft.cells = board.cells;
-  draft.limit = board.limit;
-  resetDraft(board, draft);
-  return true;
-};
+    return "Solve it within the move limit.";
+  };
 
-const saveDraft = function (board, draft) {
-  const next = board.lastLevel + 1;
+  const updateEdit = function () {
+    if (r.IsKeyPressed(r.KEY_C)) {
+      game.clearCells();
+    }
 
-  board.levels[next] = { cells: draft.cells, limit: draft.limit };
-  board.lastLevel = next;
-};
+    if (r.IsKeyPressed(r.KEY_LEFT)) {
+      changeLimit(-1);
+    }
 
-const getTestStatus = function (board) {
-  if (g.isSolved(board)) {
-    return "Solved! Press N to save this level.";
-  }
+    if (r.IsKeyPressed(r.KEY_RIGHT)) {
+      changeLimit(1);
+    }
 
-  if (g.hasLost(board)) {
-    return "Out of moves! R to reset";
-  }
+    if (r.IsKeyPressed(r.KEY_ENTER) && submitDraft()) {
+      mode = "test";
+      return;
+    }
 
-  return "Solve it within the move limit.";
-};
+    game.clickBoard(game.setCellAt);
+  };
 
-const getEditorClick = function (board, pixels) {
-  if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-    return;
-  }
+  const updateTest = function () {
+    if (r.IsKeyPressed(r.KEY_R)) {
+      game.loadCells(draftCells, draftLimit);
+    }
 
-  const mouseX = r.GetMouseX();
-  const mouseY = r.GetMouseY();
+    if (r.IsKeyPressed(r.KEY_U)) {
+      game.undo();
+    }
 
-  if (mouseY >= pixels.y) {
-    g.pickPixel(pixels, board.x, mouseX);
-    return;
-  }
+    if (r.IsKeyPressed(r.KEY_N) && game.isSolved()) {
+      game.saveLevel(draftCells, draftLimit);
+      backToMenu();
+      return;
+    }
 
-  const col = Math.floor((mouseX - board.x) / board.cell);
-  const row = Math.floor((mouseY - board.y) / board.cell);
+    game.clickBoard(game.paintAt);
+  };
 
-  setCell(board, col, row, pixels.picked);
-};
+  const update = function () {
+    if (mode === "test") {
+      updateTest();
+      return;
+    }
 
-const updateCreate = function (world) {
-  const board = world.board;
+    updateEdit();
+  };
 
-  if (r.IsKeyPressed(r.KEY_C)) {
-    clearBoard(board);
-  }
+  const drawEditText = function () {
+    const limitText = "Limit " + game.getLimit() + "  (Left/Right)";
+    const status = game.isSolved()
+      ? "Use at least two colors."
+      : "Press Enter to test this puzzle.";
 
-  if (r.IsKeyPressed(r.KEY_LEFT)) {
-    changeLimit(board, -1);
-  }
+    r.DrawText("Create a level", 16, 16, 24, screen.textColor);
+    r.DrawText(limitText, 290, 16, 24, screen.textColor);
+    r.DrawText(status, 16, 56, 20, screen.textColor);
+    r.DrawText(
+      "Click paints. C clears. Enter tests. Esc menu",
+      16,
+      752,
+      14,
+      screen.textColor,
+    );
+  };
 
-  if (r.IsKeyPressed(r.KEY_RIGHT)) {
-    changeLimit(board, 1);
-  }
+  const drawTestText = function () {
+    r.DrawText("Test your level", 16, 16, 24, screen.textColor);
+    r.DrawText(game.movesText(), 290, 16, 24, screen.textColor);
+    r.DrawText(getTestStatus(), 16, 56, 20, screen.textColor);
+    r.DrawText(
+      "R reset  U undo  N save  Esc edit",
+      16,
+      752,
+      14,
+      screen.textColor,
+    );
+  };
 
-  if (r.IsKeyPressed(r.KEY_ENTER) && submitDraft(board, world.draft)) {
-    world.menu.current = "test";
-    return;
-  }
+  const draw = function () {
+    if (mode === "test") {
+      drawTestText();
+    } else {
+      drawEditText();
+    }
 
-  getEditorClick(board, world.pixels);
-};
+    game.drawBoard();
+  };
 
-const updateTest = function (world, getCellColor) {
-  const board = world.board;
-
-  if (r.IsKeyPressed(r.KEY_R)) {
-    resetDraft(board, world.draft);
-  }
-
-  if (r.IsKeyPressed(r.KEY_U)) {
-    g.undo(board);
-  }
-
-  if (r.IsKeyPressed(r.KEY_N) && g.isSolved(board)) {
-    saveDraft(board, world.draft);
-    world.menu.current = "menu";
-    world.menu.selected = 0;
-    return;
-  }
-
-  getCellColor(board, world.pixels);
-};
-
-const drawCreateText = function (screen, board) {
-  const limit = "Limit " + board.limit + "  (Left/Right)";
-  const status = g.isSolved(board)
-    ? "Use at least two colors."
-    : "Press Enter to test this puzzle.";
-
-  r.DrawText("Create a level", 16, 16, 24, screen.textColor);
-  r.DrawText(limit, 290, 16, 24, screen.textColor);
-  r.DrawText(status, 16, 56, 20, screen.textColor);
-  r.DrawText(
-    "Click paints. C clears. Enter tests. Esc menu",
-    16,
-    752,
-    14,
-    screen.textColor,
-  );
-};
-
-const drawTestText = function (screen, board) {
-  const moves = "Moves " + board.moves + " / " + board.limit;
-
-  r.DrawText("Test your level", 16, 16, 24, screen.textColor);
-  r.DrawText(moves, 290, 16, 24, screen.textColor);
-  r.DrawText(getTestStatus(board), 16, 56, 20, screen.textColor);
-  r.DrawText(
-    "R reset  U undo  N save  Esc edit",
-    16,
-    752,
-    14,
-    screen.textColor,
-  );
+  return {
+    start,
+    update,
+    draw,
+  };
 };
 
 module.exports = {
-  createDraft,
-  startCreate,
-  updateCreate,
-  updateTest,
-  drawCreateText,
-  drawTestText,
+  createCreate,
 };
