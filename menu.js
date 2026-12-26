@@ -21,6 +21,11 @@ const drawOption = function (box, label, selected, screen) {
   r.DrawText(label, box.x + 20, box.y + 8, 32, text);
 };
 
+const choices = {
+  play: "play",
+  create: "create",
+};
+
 const createMenu = function (screen) {
   let selected = 0;
 
@@ -28,10 +33,10 @@ const createMenu = function (screen) {
     selected = option;
 
     if (option === 0) {
-      return "play";
+      return choices.play;
     }
 
-    return "create";
+    return choices.create;
   };
 
   const reset = function () {
@@ -86,5 +91,6 @@ const createMenu = function (screen) {
 };
 
 module.exports = {
+  choices,
   createMenu,
 };

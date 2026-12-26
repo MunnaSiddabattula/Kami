@@ -1,34 +1,40 @@
 const r = require("raylib");
 const g = require("./game");
-const c = require("./create");
+const c = require("./levelEditor");
 const m = require("./menu");
+
+const scenes = {
+  menu: "menu",
+  play: "play",
+  create: "create",
+};
 
 const createSketch = function () {
   const game = g.createGame();
   const screen = game.screen;
   const menu = m.createMenu(screen);
 
-  let scene = "menu";
+  let scene = scenes.menu;
 
   const backToMenu = function () {
-    scene = "menu";
+    scene = scenes.menu;
     menu.reset();
   };
 
-  const create = c.createCreate(game, backToMenu);
+  const editor = c.createLevelEditor(game, backToMenu);
 
   const updateMenu = function () {
     const choice = menu.update();
 
-    if (choice === "play") {
-      game.loadLevel(15);
-      scene = "play";
+    if (choice === m.choices.play) {
+      game.loadLevel(1);
+      scene = scenes.play;
       return;
     }
 
-    if (choice === "create") {
-      create.start();
-      scene = "create";
+    if (choice === m.choices.create) {
+      editor.start();
+      scene = scenes.create;
     }
   };
 
@@ -43,13 +49,18 @@ const createSketch = function () {
   };
 
   const update = function () {
-    if (scene === "menu") {
+    if (scene === scenes.menu) {
       updateMenu();
       return;
     }
 
-    if (scene === "create") {
-      create.update();
+    if (scene === scenes.create) {
+      editor.update();
+      return;
+    }
+
+    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+      backToMenu();
       return;
     }
 
@@ -60,10 +71,10 @@ const createSketch = function () {
     r.BeginDrawing();
     r.ClearBackground(screen.background);
 
-    if (scene === "menu") {
+    if (scene === scenes.menu) {
       menu.draw();
-    } else if (scene === "create") {
-      create.draw();
+    } else if (scene === scenes.create) {
+      editor.draw();
     } else {
       game.drawPlay();
     }

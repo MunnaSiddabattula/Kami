@@ -111,7 +111,44 @@ const createLevels = function () {
   };
 };
 
+const minLimit = 1;
+const maxLimit = 20;
+const cellCount = 80;
+
+const isValidCells = function (cells) {
+  const colors = createColors();
+
+  if (typeof cells !== "string" || cells.length !== cellCount) {
+    return false;
+  }
+
+  for (const cell of cells) {
+    if (colors[cell] === undefined) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+const isValidLimit = function (limit) {
+  return Number.isInteger(limit) && limit >= minLimit && limit <= maxLimit;
+};
+
+const isValidLevel = function (level) {
+  if (!level) {
+    return false;
+  }
+
+  return isValidCells(level.cells) && isValidLimit(level.limit);
+};
+
 module.exports = {
   createColors,
   createLevels,
+  isValidCells,
+  isValidLimit,
+  isValidLevel,
+  maxLimit,
+  minLimit,
 };
