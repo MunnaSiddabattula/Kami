@@ -4,20 +4,15 @@ const playBox = { x: 160, y: 350, width: 180, height: 44 };
 const createBox = { x: 160, y: 410, width: 180, height: 44 };
 
 const isInBox = function (box, mouseX, mouseY) {
-  return (
-    mouseX >= box.x &&
-    mouseX < box.x + box.width &&
-    mouseY >= box.y &&
-    mouseY < box.y + box.height
-  );
+  return r.CheckCollisionPointRec({ x: mouseX, y: mouseY }, box);
 };
 
 const drawOption = function (box, label, selected, screen) {
   const fill = selected ? screen.textColor : screen.background;
   const text = selected ? screen.background : screen.textColor;
 
-  r.DrawRectangle(box.x, box.y, box.width, box.height, fill);
-  r.DrawRectangleLines(box.x, box.y, box.width, box.height, screen.textColor);
+  r.DrawRectangleRec(box, fill);
+  r.DrawRectangleLinesEx(box, 2, screen.textColor);
   r.DrawText(label, box.x + 20, box.y + 8, 32, text);
 };
 

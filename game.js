@@ -86,18 +86,18 @@ const createGame = function () {
     history = { cells, moves, previous: history };
   };
 
-  const floodFillRegion = function (col, row, from, to) {
+  const floodFillRegion = function (col, row, regionColor, pickedColor) {
     const i = row * cols + col;
 
-    if (!isInside(col, row) || cells[i] !== from) {
+    if (!isInside(col, row) || cells[i] !== regionColor) {
       return;
     }
 
-    cells = cells.slice(0, i) + to + cells.slice(i + 1);
-    floodFillRegion(col + 1, row, from, to);
-    floodFillRegion(col - 1, row, from, to);
-    floodFillRegion(col, row + 1, from, to);
-    floodFillRegion(col, row - 1, from, to);
+    cells = cells.slice(0, i) + pickedColor + cells.slice(i + 1);
+    floodFillRegion(col + 1, row, regionColor, pickedColor);
+    floodFillRegion(col - 1, row, regionColor, pickedColor);
+    floodFillRegion(col, row + 1, regionColor, pickedColor);
+    floodFillRegion(col, row - 1, regionColor, pickedColor);
   };
 
   const paintRegionAt = function (x, y) {
