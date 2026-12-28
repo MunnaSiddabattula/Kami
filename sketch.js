@@ -3,7 +3,7 @@ const g = require("./game");
 const c = require("./create");
 const m = require("./menu");
 
-const scenes = {
+const modes = {
   menu: "menu",
   play: "play",
   create: "create",
@@ -14,10 +14,10 @@ const createSketch = function () {
   const screen = game.screen;
   const menu = m.createMenu(screen);
 
-  let scene = scenes.menu;
+  let mode = modes.menu;
 
   const backToMenu = function () {
-    scene = scenes.menu;
+    mode = modes.menu;
     menu.reset();
   };
 
@@ -28,13 +28,13 @@ const createSketch = function () {
 
     if (choice === m.choices.play) {
       game.loadLevel(1);
-      scene = scenes.play;
+      mode = modes.play;
       return;
     }
 
     if (choice === m.choices.create) {
+      mode = modes.create;
       editor.start();
-      scene = scenes.create;
     }
   };
 
@@ -49,12 +49,12 @@ const createSketch = function () {
   };
 
   const update = function () {
-    if (scene === scenes.menu) {
+    if (mode === modes.menu) {
       updateMenu();
       return;
     }
 
-    if (scene === scenes.create) {
+    if (mode === modes.create) {
       editor.update();
       return;
     }
@@ -71,9 +71,9 @@ const createSketch = function () {
     r.BeginDrawing();
     r.ClearBackground(screen.background);
 
-    if (scene === scenes.menu) {
+    if (mode === modes.menu) {
       menu.draw();
-    } else if (scene === scenes.create) {
+    } else if (mode === modes.create) {
       editor.draw();
     } else {
       game.drawPlay();

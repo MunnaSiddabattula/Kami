@@ -21,8 +21,6 @@ const createLevelEditor = function (game, backToMenu) {
     game.setLimit(game.getLimit() + step);
   };
 
-  // Only an unsolved board can become a test. The draft is kept so
-  // R and Esc can return to it.
   const validateAndStartTest = function () {
     if (game.isSolved()) {
       return false;
@@ -51,7 +49,7 @@ const createLevelEditor = function (game, backToMenu) {
   };
 
   const updateEditorMode = function () {
-    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+    if (r.IsKeyPressed(r.KEY_DELETE)) {
       backToMenu();
       return;
     }

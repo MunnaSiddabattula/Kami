@@ -26,8 +26,8 @@ const createGame = function () {
   const screen = createScreen();
   const colors = levelData.createColors();
   const levels = levelData.createLevels();
-  const builtInCount = Object.keys(levels).length;
-  let saved = levelsStorage.loadLevels(builtInCount + 1);
+  const LevelsCount = Object.keys(levels).length;
+  let saved = levelsStorage.loadLevels(LevelsCount + 1);
 
   for (const levelNumber of Object.keys(saved)) {
     levels[levelNumber] = saved[levelNumber];
@@ -50,7 +50,7 @@ const createGame = function () {
   let limit = 0;
   let level = 0;
   let selectedColor = 0;
-  let highestLevelNumber = builtInCount + Object.keys(saved).length;
+  let highestLevelNumber = LevelsCount + Object.keys(saved).length;
 
   const createBlankBoard = function () {
     return blankCell.repeat(cols * rows);
@@ -60,7 +60,7 @@ const createGame = function () {
     return col >= 0 && col < cols && row >= 0 && row < rows;
   };
 
-  const colAt = function (x) {
+  const columnAt = function (x) {
     return Math.floor((x - boardX) / cellSize);
   };
 
@@ -82,8 +82,6 @@ const createGame = function () {
     return !isSolved() && moves >= limit;
   };
 
-  // Each snapshot is a link to the one before it, so undo can go back
-  // through every move without storing a list.
   const takeSnapshot = function () {
     history = { cells, moves, previous: history };
   };
@@ -103,7 +101,7 @@ const createGame = function () {
   };
 
   const paintRegionAt = function (x, y) {
-    const col = colAt(x);
+    const col = columnAt(x);
     const row = rowAt(y);
     const to = String(selectedColor);
 
@@ -123,7 +121,7 @@ const createGame = function () {
   };
 
   const setCellColorAt = function (x, y) {
-    const col = colAt(x);
+    const col = columnAt(x);
     const row = rowAt(y);
 
     if (!isInside(col, row)) {
@@ -157,8 +155,6 @@ const createGame = function () {
     action(click.x, click.y);
   };
 
-  // Loads a new board and clears its history. Invalid boards and limits
-  // are refused, and the current board stays as it is.
   const loadCells = function (text, nextLimit) {
     if (!levelData.isValidCells(text)) {
       return false;
@@ -207,7 +203,6 @@ const createGame = function () {
     loadLevel(level + 1);
   };
 
-  // Returns true only when the level is valid and was written to the file.
   const saveLevel = function (text, levelLimit) {
     if (!levelData.isValidLevel({ cells: text, limit: levelLimit })) {
       return false;
@@ -273,16 +268,37 @@ const createGame = function () {
     return "Make the whole board one color.";
   };
 
-  const drawCells = function () {
+  const update = function () {
+    if (r.IsKeyPressed(r.KEY_R)) {
+      loadLevel(level);
+    }
+
+    if (r.IsKeyPressed(r.KEY_N)) {
+      goToNextLevel();
+    }
+
+    if (r.IsKeyPressed(r.KEY_U)) {
+      undo();
+    }
+
+    handleBoardClick(paintRegionAt);
+  };
+  const getBoarder = (boardX, boardY, width, height) => {
     const border = 4;
+    return {
+      x: boardX - border,
+      y: boardY - border,
+      width: width + 2 * border,
+      height: height + 2 * border,
+    };
+  };
+
+  const drawCells = function () {
     const width = cols * cellSize;
     const height = rows * cellSize;
 
-    r.DrawRectangle(
-      boardX - border,
-      boardY - border,
-      width + 2 * border,
-      height + 2 * border,
+    r.DrawRectangleRec(
+      getBoarder(boardX, boardY, width, height),
       screen.textColor,
     );
 
@@ -301,18 +317,14 @@ const createGame = function () {
   };
 
   const drawPalette = function () {
-    const border = 4;
     const width = paletteWidth - paletteGap;
 
     for (let i = 0; i < paletteCount; i = i + 1) {
       const x = boardX + i * paletteWidth;
 
       if (i === selectedColor) {
-        r.DrawRectangle(
-          x - border,
-          paletteY - border,
-          width + 2 * border,
-          paletteHeight + 2 * border,
+        r.DrawRectangleRec(
+          getBoarder(x, paletteY, width, paletteHeight),
           screen.textColor,
         );
       }
@@ -327,29 +339,14 @@ const createGame = function () {
   };
 
   const drawPlay = function () {
-    const hint = "Pick a color, then a region.  R: restart  U: undo  Esc: menu";
+    const instruction =
+      "Pick a color, then a region.  R: restart  U: undo  Esc: menu";
 
     r.DrawText("Level " + level, 16, 16, 24, screen.textColor);
     r.DrawText(movesText(), 290, 16, 24, screen.textColor);
     r.DrawText(getStatus(), 16, 56, 20, screen.textColor);
-    r.DrawText(hint, 16, 752, 14, screen.textColor);
+    r.DrawText(instruction, 16, 752, 14, screen.textColor);
     drawBoard();
-  };
-
-  const update = function () {
-    if (r.IsKeyPressed(r.KEY_R)) {
-      loadLevel(level);
-    }
-
-    if (r.IsKeyPressed(r.KEY_N)) {
-      goToNextLevel();
-    }
-
-    if (r.IsKeyPressed(r.KEY_U)) {
-      undo();
-    }
-
-    handleBoardClick(paintRegionAt);
   };
 
   return {

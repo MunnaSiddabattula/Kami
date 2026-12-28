@@ -1,41 +1,23 @@
 const fs = require("fs");
-const path = require("path");
 const levelData = require("./levels");
 
-const filePath = path.join(__dirname, "saved-levels.json");
-const maxSavedLevels = 1000;
+const filePath = "saved-levels.json";
+const maxSavedLevels = 100;
 
 const readSavedData = function () {
-  try {
-    const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
 
-    if (!data || typeof data !== "object") {
-      return null;
-    }
-
-    return data;
-  } catch (error) {
+  if (!data || typeof data !== "object") {
     return null;
   }
+
+  return data;
 };
 
-const setAsideBrokenFile = function () {
-  const brokenName = "saved-levels.broken-" + Date.now() + ".json";
-  const brokenPath = path.join(__dirname, brokenName);
-
-  try {
-    fs.renameSync(filePath, brokenPath);
-    console.warn("saved-levels.json was unreadable. Moved it to " + brokenName);
-  } catch (error) {
-    console.warn("saved-levels.json was unreadable and could not be moved.");
-    console.warn(error.message);
-  }
-};
-
-const checkLevels = function (saved, firstNumber) {
+const checkLevels = function (saved, firstSavedLevel) {
   const valid = {};
-  let highest = firstNumber - 1;
-  let next = firstNumber;
+  let highest = firstSavedLevel - 1;
+  let next = firstSavedLevel;
 
   for (const key of Object.keys(saved)) {
     if (Number.isInteger(Number(key))) {
@@ -43,21 +25,19 @@ const checkLevels = function (saved, firstNumber) {
     }
   }
 
-  highest = Math.min(highest, firstNumber + maxSavedLevels - 1);
+  highest = Math.min(highest, firstSavedLevel + maxSavedLevels - 1);
 
-  for (let n = firstNumber; n <= highest; n = n + 1) {
+  for (let n = firstSavedLevel; n <= highest; n = n + 1) {
     if (levelData.isValidLevel(saved[n])) {
       valid[next] = saved[n];
       next = next + 1;
-    } else if (saved[n] !== undefined) {
-      console.warn("Skipped invalid saved level " + n + ".");
     }
   }
 
   return valid;
 };
 
-const loadLevels = function (firstNumber) {
+const loadLevels = function (firstSavedLevel) {
   if (!fs.existsSync(filePath)) {
     return {};
   }
@@ -65,11 +45,10 @@ const loadLevels = function (firstNumber) {
   const data = readSavedData();
 
   if (data === null) {
-    setAsideBrokenFile();
     return {};
   }
 
-  return checkLevels(data, firstNumber);
+  return checkLevels(data, firstSavedLevel);
 };
 
 const saveLevels = function (levels) {
@@ -78,13 +57,8 @@ const saveLevels = function (levels) {
     return false;
   }
 
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(levels, null, 2));
-    return true;
-  } catch (error) {
-    console.warn("Level not saved: " + error.message);
-    return false;
-  }
+  fs.writeFileSync(filePath, JSON.stringify(levels, null, 2));
+  return true;
 };
 
 module.exports = {
