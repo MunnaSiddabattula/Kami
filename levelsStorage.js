@@ -5,7 +5,7 @@ const filePath = "saved-levels.json";
 const maxSavedLevels = 100;
 
 const readSavedData = function () {
-  const data = JSON.parse(fs.readFileSync(filePath));
+  const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
 
   if (!data || typeof data !== "object") {
     return null;
@@ -15,26 +15,27 @@ const readSavedData = function () {
 };
 
 const normalizeSavedLevels = function (saved, firstSavedLevel) {
-  const valid = {};
-  let highest = firstSavedLevel - 1;
-  let next = firstSavedLevel;
+  const lastSavedLevel = firstSavedLevel + maxSavedLevels - 1;
+  const validKeys = Object.keys(saved).filter(function (key) {
+    const number = Number(key);
 
-  for (const key of Object.keys(saved)) {
-    if (Number.isInteger(Number(key))) {
-      highest = Math.max(highest, Number(key));
-    }
+    return (
+      Number.isInteger(number) &&
+      number >= firstSavedLevel &&
+      number <= lastSavedLevel &&
+      levelData.isValidLevel(saved[key])
+    );
+  });
+
+  const normalizedLevels = {};
+  let nextLevelNumber = firstSavedLevel;
+
+  for (const key of validKeys) {
+    normalizedLevels[nextLevelNumber] = saved[key];
+    nextLevelNumber = nextLevelNumber + 1;
   }
 
-  highest = Math.min(highest, firstSavedLevel + maxSavedLevels - 1);
-
-  for (let n = firstSavedLevel; n <= highest; n = n + 1) {
-    if (levelData.isValidLevel(saved[n])) {
-      valid[next] = saved[n];
-      next = next + 1;
-    }
-  }
-
-  return valid;
+  return normalizedLevels;
 };
 
 const loadLevels = function (firstSavedLevel) {

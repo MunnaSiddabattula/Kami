@@ -21,8 +21,8 @@ const createLevelEditor = function (game, backToMenu) {
     game.setLimit(game.getLimit() + step);
   };
 
-  const startLevelTest = function () {
-    if (game.isSolved()) {
+  const beginLevelTest = function () {
+    if (!game.hasMultipleColors()) {
       return false;
     }
 
@@ -36,7 +36,7 @@ const createLevelEditor = function (game, backToMenu) {
     game.loadCells(draftCells, draftLimit);
   };
 
-  const getTestStatus = function () {
+  const getEditorTestStatus = function () {
     if (game.isSolved()) {
       return "Solved! Press N to save this level.";
     }
@@ -49,6 +49,11 @@ const createLevelEditor = function (game, backToMenu) {
   };
 
   const updateEditorMode = function () {
+    if (r.IsKeyPressed(r.KEY_DELETE)) {
+      backToMenu();
+      return;
+    }
+
     if (r.IsKeyPressed(r.KEY_C)) {
       game.clearCells();
     }
@@ -61,12 +66,12 @@ const createLevelEditor = function (game, backToMenu) {
       changeLimit(1);
     }
 
-    if (r.IsKeyPressed(r.KEY_ENTER) && startLevelTest()) {
+    if (r.IsKeyPressed(r.KEY_ENTER) && beginLevelTest()) {
       mode = modes.test;
       return;
     }
 
-    game.handleBoardClick(game.setCellColorAt);
+    game.handleBoardClick(game.paintCellAt);
   };
 
   const updateTestMode = function () {
@@ -105,9 +110,9 @@ const createLevelEditor = function (game, backToMenu) {
 
   const drawEditText = function () {
     const limitText = "Limit " + game.getLimit() + "  (Left/Right)";
-    const status = game.isSolved()
-      ? "Use at least two colors."
-      : "Press Enter to test this puzzle.";
+    const status = game.hasMultipleColors()
+      ? "Press Enter to test this puzzle."
+      : "Use at least two colors.";
 
     r.DrawText("Create a level", 16, 16, 24, screen.textColor);
     r.DrawText(limitText, 290, 16, 24, screen.textColor);
@@ -124,7 +129,7 @@ const createLevelEditor = function (game, backToMenu) {
   const drawTestText = function () {
     r.DrawText("Test your level", 16, 16, 24, screen.textColor);
     r.DrawText(game.movesText(), 290, 16, 24, screen.textColor);
-    r.DrawText(getTestStatus(), 16, 56, 20, screen.textColor);
+    r.DrawText(getEditorTestStatus(), 16, 56, 20, screen.textColor);
     r.DrawText(
       "R reset  U undo  N save  Esc edit",
       16,

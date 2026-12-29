@@ -24,7 +24,7 @@ const choices = {
 const createMenu = function (screen) {
   let selected = 0;
 
-  const choose = function (option) {
+  const selectMenuOption = function (option) {
     selected = option;
 
     if (option === 0) {
@@ -44,7 +44,7 @@ const createMenu = function (screen) {
     }
 
     if (r.IsKeyPressed(r.KEY_ENTER)) {
-      return choose(selected);
+      return selectMenuOption(selected);
     }
 
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
@@ -55,11 +55,11 @@ const createMenu = function (screen) {
     const mouseY = r.GetMouseY();
 
     if (isInBox(playBox, mouseX, mouseY)) {
-      return choose(0);
+      return selectMenuOption(0);
     }
 
     if (isInBox(createBox, mouseX, mouseY)) {
-      return choose(1);
+      return selectMenuOption(1);
     }
 
     return null;
