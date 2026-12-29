@@ -6,7 +6,7 @@ const modes = {
 };
 
 const createLevelEditor = function (game, backToMenu) {
-  const screen = game.screen;
+  const textColor = { r: 60, g: 52, b: 46, a: 255 };
 
   let mode = modes.edit;
   let draftCells = "";
@@ -49,11 +49,6 @@ const createLevelEditor = function (game, backToMenu) {
   };
 
   const updateEditorMode = function () {
-    if (r.IsKeyPressed(r.KEY_DELETE)) {
-      backToMenu();
-      return;
-    }
-
     if (r.IsKeyPressed(r.KEY_C)) {
       game.clearCells();
     }
@@ -75,12 +70,6 @@ const createLevelEditor = function (game, backToMenu) {
   };
 
   const updateTestMode = function () {
-    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
-      mode = modes.edit;
-      restoreDraft();
-      return;
-    }
-
     if (r.IsKeyPressed(r.KEY_R)) {
       restoreDraft();
     }
@@ -114,29 +103,17 @@ const createLevelEditor = function (game, backToMenu) {
       ? "Press Enter to test this puzzle."
       : "Use at least two colors.";
 
-    r.DrawText("Create a level", 16, 16, 24, screen.textColor);
-    r.DrawText(limitText, 290, 16, 24, screen.textColor);
-    r.DrawText(status, 16, 56, 20, screen.textColor);
-    r.DrawText(
-      "Click paints. C clears. Enter tests. Esc menu",
-      16,
-      752,
-      14,
-      screen.textColor,
-    );
+    r.DrawText("Create a level", 16, 16, 24, textColor);
+    r.DrawText(limitText, 290, 16, 24, textColor);
+    r.DrawText(status, 16, 56, 20, textColor);
+    r.DrawText("Click paints. C clears", 16, 752, 14, textColor);
   };
 
   const drawTestText = function () {
-    r.DrawText("Test your level", 16, 16, 24, screen.textColor);
-    r.DrawText(game.movesText(), 290, 16, 24, screen.textColor);
-    r.DrawText(getEditorTestStatus(), 16, 56, 20, screen.textColor);
-    r.DrawText(
-      "R reset  U undo  N save  Esc edit",
-      16,
-      752,
-      14,
-      screen.textColor,
-    );
+    r.DrawText("Test your level", 16, 16, 24, textColor);
+    r.DrawText(game.movesText(), 290, 16, 24, textColor);
+    r.DrawText(getEditorTestStatus(), 16, 56, 20, textColor);
+    r.DrawText("R reset  U undo  N save", 16, 752, 14, textColor);
   };
 
   const draw = function () {

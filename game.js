@@ -3,14 +3,13 @@ const levelData = require("./levels");
 const levelsStorage = require("./levelsStorage");
 
 const blankCell = "9";
-const defaultLimit = 4;
+const defaultLimit = 2;
 
 const createScreen = function () {
   return {
     width: 480,
     height: 780,
     background: { r: 244, g: 235, b: 217, a: 255 },
-    textColor: { r: 60, g: 52, b: 46, a: 255 },
   };
 };
 
@@ -27,6 +26,7 @@ const createGame = function () {
   const colors = levelData.createColors();
   const levels = levelData.createLevels();
   const builtInLevelCount = Object.keys(levels).length;
+  const textColor = { r: 60, g: 52, b: 46, a: 255 };
   let savedLevels = levelsStorage.loadLevels(builtInLevelCount + 1);
 
   for (const levelNumber of Object.keys(savedLevels)) {
@@ -312,7 +312,7 @@ const createGame = function () {
 
     r.DrawRectangleRec(
       getBoardBoundsWithBorder(boardX, boardY, width, height),
-      screen.textColor,
+      textColor,
     );
 
     for (let i = 0; i < cols * rows; i = i + 1) {
@@ -338,7 +338,7 @@ const createGame = function () {
       if (i === selectedColor) {
         r.DrawRectangleRec(
           getBoardBoundsWithBorder(x, paletteY, width, paletteHeight),
-          screen.textColor,
+          textColor,
         );
       }
 
@@ -355,10 +355,10 @@ const createGame = function () {
     const instruction =
       "Pick a color, then a region.  R: restart  U: undo  Esc: menu";
 
-    r.DrawText("Level " + level, 16, 16, 24, screen.textColor);
-    r.DrawText(movesText(), 290, 16, 24, screen.textColor);
-    r.DrawText(getGameplayStatus(), 16, 56, 20, screen.textColor);
-    r.DrawText(instruction, 16, 752, 14, screen.textColor);
+    r.DrawText("Level " + level, 16, 16, 24, textColor);
+    r.DrawText(movesText(), 290, 16, 24, textColor);
+    r.DrawText(getGameplayStatus(), 16, 56, 20, textColor);
+    r.DrawText(instruction, 16, 752, 14, textColor);
     drawBoard();
   };
 

@@ -10,9 +10,10 @@ const modes = {
 };
 
 const createSketch = function () {
+  const textColor = { r: 60, g: 52, b: 46, a: 255 };
   const game = g.createGame();
   const screen = game.screen;
-  const menu = m.createMenu(screen);
+  const menu = m.createMenu(screen.background, textColor);
 
   let mode = modes.menu;
 

@@ -2,17 +2,16 @@ const r = require("raylib");
 
 const playBox = { x: 160, y: 350, width: 180, height: 44 };
 const createBox = { x: 160, y: 410, width: 180, height: 44 };
-
 const isInBox = function (box, mouseX, mouseY) {
   return r.CheckCollisionPointRec({ x: mouseX, y: mouseY }, box);
 };
 
-const drawOption = function (box, label, selected, screen) {
-  const fill = selected ? screen.textColor : screen.background;
-  const text = selected ? screen.background : screen.textColor;
+const drawOption = function (box, label, selected, background, textColor) {
+  const fill = selected ? textColor : background;
+  const text = selected ? background : textColor;
 
   r.DrawRectangleRec(box, fill);
-  r.DrawRectangleLinesEx(box, 2, screen.textColor);
+  r.DrawRectangleLinesEx(box, 2, textColor);
   r.DrawText(label, box.x + 20, box.y + 8, 32, text);
 };
 
@@ -21,7 +20,7 @@ const choices = {
   create: "create",
 };
 
-const createMenu = function (screen) {
+const createMenu = function (bgColor, textColor) {
   let selected = 0;
 
   const selectMenuOption = function (option) {
@@ -66,16 +65,10 @@ const createMenu = function (screen) {
   };
 
   const draw = function () {
-    r.DrawText("Kami", 110, 220, 48, screen.textColor);
-    drawOption(playBox, "Play", selected === 0, screen);
-    drawOption(createBox, "Create", selected === 1, screen);
-    r.DrawText(
-      "Up/Down or click, Enter to select",
-      60,
-      752,
-      16,
-      screen.textColor,
-    );
+    r.DrawText("Kami", 110, 220, 48, textColor);
+    drawOption(playBox, "Play", selected === 0, bgColor, textColor);
+    drawOption(createBox, "Create", selected === 1, bgColor, textColor);
+    r.DrawText("Up/Down or click, Enter to select", 60, 752, 16, textColor);
   };
 
   return {

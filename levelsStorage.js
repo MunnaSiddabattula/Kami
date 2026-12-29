@@ -1,11 +1,8 @@
 const fs = require("fs");
-const levelData = require("./levels");
-
 const filePath = "saved-levels.json";
-const maxSavedLevels = 100;
 
 const readSavedData = function () {
-  const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(filePath));
 
   if (!data || typeof data !== "object") {
     return null;
@@ -14,31 +11,7 @@ const readSavedData = function () {
   return data;
 };
 
-const normalizeSavedLevels = function (saved, firstSavedLevel) {
-  const lastSavedLevel = firstSavedLevel + maxSavedLevels - 1;
-  const validKeys = Object.keys(saved).filter(function (key) {
-    const number = Number(key);
-
-    return (
-      Number.isInteger(number) &&
-      number >= firstSavedLevel &&
-      number <= lastSavedLevel &&
-      levelData.isValidLevel(saved[key])
-    );
-  });
-
-  const normalizedLevels = {};
-  let nextLevelNumber = firstSavedLevel;
-
-  for (const key of validKeys) {
-    normalizedLevels[nextLevelNumber] = saved[key];
-    nextLevelNumber = nextLevelNumber + 1;
-  }
-
-  return normalizedLevels;
-};
-
-const loadLevels = function (firstSavedLevel) {
+const loadLevels = function () {
   if (!fs.existsSync(filePath)) {
     return {};
   }
@@ -49,7 +22,7 @@ const loadLevels = function (firstSavedLevel) {
     return {};
   }
 
-  return normalizeSavedLevels(data, firstSavedLevel);
+  return data;
 };
 
 const saveLevels = function (levels) {
@@ -58,12 +31,11 @@ const saveLevels = function (levels) {
     return false;
   }
 
-  fs.writeFileSync(filePath, JSON.stringify(levels, null, 2));
+  fs.writeFileSync(filePath, JSON.stringify(levels));
   return true;
 };
 
 module.exports = {
-  normalizeSavedLevels,
   loadLevels,
   saveLevels,
 };
