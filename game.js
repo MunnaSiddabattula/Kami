@@ -26,8 +26,8 @@ const createGame = function () {
   const screen = createScreen();
   const colors = levelData.createColors();
   const levels = levelData.createLevels();
-  const LevelsCount = Object.keys(levels).length;
-  let saved = levelsStorage.loadLevels(LevelsCount + 1);
+  const builtInLevelCount = Object.keys(levels).length;
+  let saved = levelsStorage.loadLevels(builtInLevelCount + 1);
 
   for (const levelNumber of Object.keys(saved)) {
     levels[levelNumber] = saved[levelNumber];
@@ -50,7 +50,7 @@ const createGame = function () {
   let limit = 0;
   let level = 0;
   let selectedColor = 0;
-  let highestLevelNumber = LevelsCount + Object.keys(saved).length;
+  let highestLevelNumber = builtInLevelCount + Object.keys(saved).length;
 
   const createBlankBoard = function () {
     return blankCell.repeat(cols * rows);
@@ -87,9 +87,13 @@ const createGame = function () {
   };
 
   const floodFillRegion = function (col, row, regionColor, pickedColor) {
+    if (!isInside(col, row)) {
+      return;
+    }
+
     const i = row * cols + col;
 
-    if (!isInside(col, row) || cells[i] !== regionColor) {
+    if (cells[i] !== regionColor) {
       return;
     }
 
@@ -103,21 +107,21 @@ const createGame = function () {
   const paintRegionAt = function (x, y) {
     const col = columnAt(x);
     const row = rowAt(y);
-    const to = String(selectedColor);
+    const pickedColor = String(selectedColor);
 
     if (isSolved() || hasLost() || !isInside(col, row)) {
       return;
     }
 
-    const from = cells[row * cols + col];
+    const regionColor = cells[row * cols + col];
 
-    if (from === to) {
+    if (regionColor === pickedColor) {
       return;
     }
 
     takeSnapshot();
     moves = moves + 1;
-    floodFillRegion(col, row, from, to);
+    floodFillRegion(col, row, regionColor, pickedColor);
   };
 
   const setCellColorAt = function (x, y) {
@@ -132,7 +136,7 @@ const createGame = function () {
     cells = cells.slice(0, i) + String(selectedColor) + cells.slice(i + 1);
   };
 
-  const pickAt = function (x) {
+  const selectPaletteColorAt = function (x) {
     const number = Math.floor((x - boardX) / paletteWidth);
 
     if (number >= 0 && number < paletteCount) {
@@ -148,7 +152,7 @@ const createGame = function () {
     }
 
     if (click.y >= paletteY) {
-      pickAt(click.x);
+      selectPaletteColorAt(click.x);
       return;
     }
 
@@ -208,16 +212,19 @@ const createGame = function () {
       return false;
     }
 
-    const next = highestLevelNumber + 1;
-    const updated = { ...saved, [next]: { cells: text, limit: levelLimit } };
+    const nextLevelNumber = highestLevelNumber + 1;
+    const updated = {
+      ...saved,
+      [nextLevelNumber]: { cells: text, limit: levelLimit },
+    };
 
     if (!levelsStorage.saveLevels(updated)) {
       return false;
     }
 
     saved = updated;
-    levels[next] = saved[next];
-    highestLevelNumber = next;
+    levels[nextLevelNumber] = saved[nextLevelNumber];
+    highestLevelNumber = nextLevelNumber;
     return true;
   };
 
@@ -283,7 +290,7 @@ const createGame = function () {
 
     handleBoardClick(paintRegionAt);
   };
-  const getBoarder = (boardX, boardY, width, height) => {
+  const getBoardBoundsWithBorder = (boardX, boardY, width, height) => {
     const border = 4;
     return {
       x: boardX - border,
@@ -298,7 +305,7 @@ const createGame = function () {
     const height = rows * cellSize;
 
     r.DrawRectangleRec(
-      getBoarder(boardX, boardY, width, height),
+      getBoardBoundsWithBorder(boardX, boardY, width, height),
       screen.textColor,
     );
 
@@ -324,7 +331,7 @@ const createGame = function () {
 
       if (i === selectedColor) {
         r.DrawRectangleRec(
-          getBoarder(x, paletteY, width, paletteHeight),
+          getBoardBoundsWithBorder(x, paletteY, width, paletteHeight),
           screen.textColor,
         );
       }
@@ -338,7 +345,7 @@ const createGame = function () {
     drawPalette();
   };
 
-  const drawPlay = function () {
+  const drawGameplay = function () {
     const instruction =
       "Pick a color, then a region.  R: restart  U: undo  Esc: menu";
 
@@ -352,7 +359,7 @@ const createGame = function () {
   return {
     screen,
     update,
-    drawPlay,
+    drawGameplay,
     drawBoard,
     loadLevel,
     startBlank,

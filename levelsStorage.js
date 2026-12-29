@@ -5,7 +5,7 @@ const filePath = "saved-levels.json";
 const maxSavedLevels = 100;
 
 const readSavedData = function () {
-  const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(filePath));
 
   if (!data || typeof data !== "object") {
     return null;
@@ -14,7 +14,7 @@ const readSavedData = function () {
   return data;
 };
 
-const checkLevels = function (saved, firstSavedLevel) {
+const normalizeSavedLevels = function (saved, firstSavedLevel) {
   const valid = {};
   let highest = firstSavedLevel - 1;
   let next = firstSavedLevel;
@@ -48,7 +48,7 @@ const loadLevels = function (firstSavedLevel) {
     return {};
   }
 
-  return checkLevels(data, firstSavedLevel);
+  return normalizeSavedLevels(data, firstSavedLevel);
 };
 
 const saveLevels = function (levels) {
@@ -62,7 +62,7 @@ const saveLevels = function (levels) {
 };
 
 module.exports = {
-  checkLevels,
+  normalizeSavedLevels,
   loadLevels,
   saveLevels,
 };

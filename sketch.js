@@ -76,7 +76,7 @@ const createSketch = function () {
     } else if (mode === modes.create) {
       editor.draw();
     } else {
-      game.drawPlay();
+      game.drawGameplay();
     }
 
     r.EndDrawing();

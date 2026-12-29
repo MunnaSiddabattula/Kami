@@ -21,7 +21,7 @@ const createLevelEditor = function (game, backToMenu) {
     game.setLimit(game.getLimit() + step);
   };
 
-  const validateAndStartTest = function () {
+  const startLevelTest = function () {
     if (game.isSolved()) {
       return false;
     }
@@ -49,11 +49,6 @@ const createLevelEditor = function (game, backToMenu) {
   };
 
   const updateEditorMode = function () {
-    if (r.IsKeyPressed(r.KEY_DELETE)) {
-      backToMenu();
-      return;
-    }
-
     if (r.IsKeyPressed(r.KEY_C)) {
       game.clearCells();
     }
@@ -66,7 +61,7 @@ const createLevelEditor = function (game, backToMenu) {
       changeLimit(1);
     }
 
-    if (r.IsKeyPressed(r.KEY_ENTER) && validateAndStartTest()) {
+    if (r.IsKeyPressed(r.KEY_ENTER) && startLevelTest()) {
       mode = modes.test;
       return;
     }
