@@ -5,13 +5,14 @@ const floodFillRegion = function (cells, col, row, regionColor, pickedColor) {
     return cells;
   }
 
-  const cell = row * board.cols + col;
+  const cellIndex = row * board.cols + col;
 
-  if (cells[cell] !== regionColor) {
+  if (cells[cellIndex] !== regionColor) {
     return cells;
   }
 
-  let filled = cells.slice(0, cell) + pickedColor + cells.slice(cell + 1);
+  let filled =
+    cells.slice(0, cellIndex) + pickedColor + cells.slice(cellIndex + 1);
   filled = floodFillRegion(filled, col + 1, row, regionColor, pickedColor);
   filled = floodFillRegion(filled, col - 1, row, regionColor, pickedColor);
   filled = floodFillRegion(filled, col, row + 1, regionColor, pickedColor);

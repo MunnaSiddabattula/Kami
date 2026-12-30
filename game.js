@@ -29,7 +29,7 @@ const createGame = function () {
   const colors = levelData.createColors();
   const levels = levelData.createLevels();
   const builtInLevelCount = Object.keys(levels).length;
-  let savedLevels = levelsStorage.loadLevels(builtInLevelCount + 1);
+  let savedLevels = levelsStorage.loadLevels();
 
   for (const levelNumber of Object.keys(savedLevels)) {
     levels[levelNumber] = savedLevels[levelNumber];

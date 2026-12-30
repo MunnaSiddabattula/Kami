@@ -2,7 +2,8 @@ const r = require("raylib");
 
 const playBox = { x: 160, y: 350, width: 180, height: 44 };
 const createBox = { x: 160, y: 410, width: 180, height: 44 };
-const isInBox = function (box, mouseX, mouseY) {
+
+const isMouseInsideBox = function (box, mouseX, mouseY) {
   return r.CheckCollisionPointRec({ x: mouseX, y: mouseY }, box);
 };
 
@@ -53,11 +54,11 @@ const createMenu = function (bgColor, textColor) {
     const mouseX = r.GetMouseX();
     const mouseY = r.GetMouseY();
 
-    if (isInBox(playBox, mouseX, mouseY)) {
+    if (isMouseInsideBox(playBox, mouseX, mouseY)) {
       return selectMenuOption(0);
     }
 
-    if (isInBox(createBox, mouseX, mouseY)) {
+    if (isMouseInsideBox(createBox, mouseX, mouseY)) {
       return selectMenuOption(1);
     }
 

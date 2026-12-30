@@ -9,23 +9,23 @@ const createBlankBoard = function () {
   return blankCell.repeat(cols * rows);
 };
 
-const isInside = function (col, row) {
+const isInsideBoard = function (col, row) {
   return col >= 0 && col < cols && row >= 0 && row < rows;
 };
 
-const columnAt = function (x) {
+const getColumnAt = function (x) {
   return Math.floor((x - boardX) / cellSize);
 };
 
-const rowAt = function (y) {
+const getRowAt = function (y) {
   return Math.floor((y - boardY) / cellSize);
 };
 
 const paintCellAt = function (cells, x, y, color) {
-  const col = columnAt(x);
-  const row = rowAt(y);
+  const col = getColumnAt(x);
+  const row = getRowAt(y);
 
-  if (!isInside(col, row)) {
+  if (!isInsideBoard(col, row)) {
     return cells;
   }
 
@@ -51,9 +51,9 @@ module.exports = {
   boardX,
   boardY,
   createBlankBoard,
-  isInside,
-  columnAt,
-  rowAt,
+  isInside: isInsideBoard,
+  columnAt: getColumnAt,
+  rowAt: getRowAt,
   paintCellAt,
   getBoardBoundsWithBorder,
 };
