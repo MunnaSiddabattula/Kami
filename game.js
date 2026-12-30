@@ -1,8 +1,11 @@
 const r = require("raylib");
 const levelData = require("./levels");
 const levelsStorage = require("./levelsStorage");
+const board = require("./board");
+const floodFill = require("./floodFill");
+const gameState = require("./gameState");
+const renderer = require("./gameRenderer");
 
-const blankCell = "9";
 const defaultLimit = 2;
 
 const createScreen = function () {
@@ -26,126 +29,21 @@ const createGame = function () {
   const colors = levelData.createColors();
   const levels = levelData.createLevels();
   const builtInLevelCount = Object.keys(levels).length;
-  const textColor = { r: 60, g: 52, b: 46, a: 255 };
   let savedLevels = levelsStorage.loadLevels(builtInLevelCount + 1);
 
   for (const levelNumber of Object.keys(savedLevels)) {
     levels[levelNumber] = savedLevels[levelNumber];
   }
 
-  const cols = 8;
-  const rows = 10;
-  const cellSize = 56;
-  const boardX = 16;
-  const boardY = 90;
-  const paletteY = 685;
-  const paletteWidth = 74;
-  const paletteHeight = 48;
-  const paletteGap = 8;
-  const paletteCount = 6;
-
-  let cells = "";
-  let history = null;
-  let moves = 0;
-  let limit = 0;
+  let state = gameState.createState("", 0);
   let level = 0;
   let selectedColor = 0;
   let highestLevelNumber = builtInLevelCount + Object.keys(savedLevels).length;
 
-  const createBlankBoard = function () {
-    return blankCell.repeat(cols * rows);
-  };
-
-  const isInside = function (col, row) {
-    return col >= 0 && col < cols && row >= 0 && row < rows;
-  };
-
-  const columnAt = function (x) {
-    return Math.floor((x - boardX) / cellSize);
-  };
-
-  const rowAt = function (y) {
-    return Math.floor((y - boardY) / cellSize);
-  };
-
-  const isSolved = function () {
-    if (cells.length === 0 || cells[0] === blankCell) {
-      return false;
-    }
-
-    return [...cells].every(function (cell) {
-      return cell === cells[0];
-    });
-  };
-
-  const hasMultipleColors = function () {
-    return [...cells].some(function (cell) {
-      return cell !== cells[0];
-    });
-  };
-
-  const hasLost = function () {
-    return !isSolved() && moves >= limit;
-  };
-
-  const saveGameState = function () {
-    history = { cells, moves, previous: history };
-  };
-
-  const floodFillRegion = function (col, row, regionColor, pickedColor) {
-    if (!isInside(col, row)) {
-      return;
-    }
-
-    const i = row * cols + col;
-
-    if (cells[i] !== regionColor) {
-      return;
-    }
-
-    cells = cells.slice(0, i) + pickedColor + cells.slice(i + 1);
-    floodFillRegion(col + 1, row, regionColor, pickedColor);
-    floodFillRegion(col - 1, row, regionColor, pickedColor);
-    floodFillRegion(col, row + 1, regionColor, pickedColor);
-    floodFillRegion(col, row - 1, regionColor, pickedColor);
-  };
-
-  const paintRegionAt = function (x, y) {
-    const col = columnAt(x);
-    const row = rowAt(y);
-    const to = String(selectedColor);
-
-    if (isSolved() || hasLost() || !isInside(col, row)) {
-      return;
-    }
-
-    const from = cells[row * cols + col];
-
-    if (from === to) {
-      return;
-    }
-
-    saveGameState();
-    moves = moves + 1;
-    floodFillRegion(col, row, from, to);
-  };
-
-  const paintCellAt = function (x, y) {
-    const col = columnAt(x);
-    const row = rowAt(y);
-
-    if (!isInside(col, row)) {
-      return;
-    }
-
-    const i = row * cols + col;
-    cells = cells.slice(0, i) + String(selectedColor) + cells.slice(i + 1);
-  };
-
   const selectPaletteColorAt = function (x) {
-    const number = Math.floor((x - boardX) / paletteWidth);
+    const number = Math.floor((x - board.boardX) / renderer.paletteWidth);
 
-    if (number >= 0 && number < paletteCount) {
+    if (number >= 0 && number < renderer.paletteCount) {
       selectedColor = number;
     }
   };
@@ -157,12 +55,40 @@ const createGame = function () {
       return;
     }
 
-    if (click.y >= paletteY) {
+    if (click.y >= renderer.paletteY) {
       selectPaletteColorAt(click.x);
       return;
     }
 
     action(click.x, click.y);
+  };
+
+  const paintRegionAt = function (x, y) {
+    if (gameState.isSolved(state.cells) || gameState.hasLost(state)) {
+      return;
+    }
+
+    const next = floodFill.paintRegionAt(
+      state.cells,
+      x,
+      y,
+      String(selectedColor),
+    );
+
+    if (next === null) {
+      return;
+    }
+
+    state = {
+      ...gameState.saveGameState(state),
+      cells: next,
+      moves: state.moves + 1,
+    };
+  };
+
+  const paintCellAt = function (x, y) {
+    const cells = board.paintCellAt(state.cells, x, y, String(selectedColor));
+    state = { ...state, cells };
   };
 
   const loadCells = function (text, nextLimit) {
@@ -174,20 +100,17 @@ const createGame = function () {
       return false;
     }
 
-    cells = text;
-    history = null;
-    moves = 0;
-    limit = nextLimit;
+    state = gameState.createState(text, nextLimit);
     return true;
   };
 
   const clearCells = function () {
-    return loadCells(createBlankBoard(), limit);
+    return loadCells(board.createBlankBoard(), state.limit);
   };
 
   const startBlank = function () {
     level = 0;
-    return loadCells(createBlankBoard(), defaultLimit);
+    return loadCells(board.createBlankBoard(), defaultLimit);
   };
 
   const loadLevel = function (levelNumber) {
@@ -206,7 +129,7 @@ const createGame = function () {
   };
 
   const goToNextLevel = function () {
-    if (!isSolved() || level === highestLevelNumber) {
+    if (!gameState.isSolved(state.cells) || level === highestLevelNumber) {
       return;
     }
 
@@ -235,21 +158,15 @@ const createGame = function () {
   };
 
   const undo = function () {
-    if (history === null) {
-      return;
-    }
-
-    cells = history.cells;
-    moves = history.moves;
-    history = history.previous;
+    state = gameState.undo(state);
   };
 
   const getCells = function () {
-    return cells;
+    return state.cells;
   };
 
   const getLimit = function () {
-    return limit;
+    return state.limit;
   };
 
   const setLimit = function (nextLimit) {
@@ -257,28 +174,8 @@ const createGame = function () {
       return false;
     }
 
-    limit = nextLimit;
+    state = { ...state, limit: nextLimit };
     return true;
-  };
-
-  const movesText = function () {
-    return "Moves " + moves + " / " + limit;
-  };
-
-  const getGameplayStatus = function () {
-    if (isSolved() && level === highestLevelNumber) {
-      return "All levels solved! R to replay.";
-    }
-
-    if (isSolved()) {
-      return "Solved! Press N for next level.";
-    }
-
-    if (hasLost()) {
-      return "Out of moves! U undo, R restart";
-    }
-
-    return "Make the whole board one color.";
   };
 
   const update = function () {
@@ -296,70 +193,19 @@ const createGame = function () {
 
     handleBoardClick(paintRegionAt);
   };
-  const getBoardBoundsWithBorder = (boardX, boardY, width, height) => {
-    const border = 4;
-    return {
-      x: boardX - border,
-      y: boardY - border,
-      width: width + 2 * border,
-      height: height + 2 * border,
-    };
-  };
-
-  const drawCells = function () {
-    const width = cols * cellSize;
-    const height = rows * cellSize;
-
-    r.DrawRectangleRec(
-      getBoardBoundsWithBorder(boardX, boardY, width, height),
-      textColor,
-    );
-
-    for (let i = 0; i < cols * rows; i = i + 1) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-
-      r.DrawRectangle(
-        boardX + col * cellSize,
-        boardY + row * cellSize,
-        cellSize,
-        cellSize,
-        colors[cells[i]],
-      );
-    }
-  };
-
-  const drawPalette = function () {
-    const width = paletteWidth - paletteGap;
-
-    for (let i = 0; i < paletteCount; i = i + 1) {
-      const x = boardX + i * paletteWidth;
-
-      if (i === selectedColor) {
-        r.DrawRectangleRec(
-          getBoardBoundsWithBorder(x, paletteY, width, paletteHeight),
-          textColor,
-        );
-      }
-
-      r.DrawRectangle(x, paletteY, width, paletteHeight, colors[i]);
-    }
-  };
 
   const drawBoard = function () {
-    drawCells();
-    drawPalette();
+    renderer.drawBoard(state.cells, colors, selectedColor);
   };
 
   const drawGameplay = function () {
-    const instruction =
-      "Pick a color, then a region.  R: restart  U: undo  Esc: menu";
-
-    r.DrawText("Level " + level, 16, 16, 24, textColor);
-    r.DrawText(movesText(), 290, 16, 24, textColor);
-    r.DrawText(getGameplayStatus(), 16, 56, 20, textColor);
-    r.DrawText(instruction, 16, 752, 14, textColor);
-    drawBoard();
+    renderer.drawGameplay(
+      state,
+      level,
+      highestLevelNumber,
+      colors,
+      selectedColor,
+    );
   };
 
   return {
@@ -374,10 +220,18 @@ const createGame = function () {
     getCells,
     getLimit,
     setLimit,
-    isSolved,
-    hasMultipleColors,
-    hasLost,
-    movesText,
+    isSolved: function () {
+      return gameState.isSolved(state.cells);
+    },
+    hasMultipleColors: function () {
+      return gameState.hasMultipleColors(state.cells);
+    },
+    hasLost: function () {
+      return gameState.hasLost(state);
+    },
+    movesText: function () {
+      return gameState.movesText(state);
+    },
     undo,
     saveLevel,
     handleBoardClick,
