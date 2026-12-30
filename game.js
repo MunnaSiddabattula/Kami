@@ -88,7 +88,7 @@ const createGame = function () {
     return !isSolved() && moves >= limit;
   };
 
-  const takeSnapshot = function () {
+  const saveGameState = function () {
     history = { cells, moves, previous: history };
   };
 
@@ -125,7 +125,7 @@ const createGame = function () {
       return;
     }
 
-    takeSnapshot();
+    saveGameState();
     moves = moves + 1;
     floodFillRegion(col, row, from, to);
   };
