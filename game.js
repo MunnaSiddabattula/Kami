@@ -7,7 +7,7 @@ const gameState = require("./gameState");
 const renderer = require("./gameRenderer");
 
 const defaultLimit = 2;
-
+let cellsCopy = null;
 const createScreen = function () {
   return {
     width: 480,
@@ -87,7 +87,6 @@ const createGame = function () {
   };
 
   const paintCellAt = function (x, y) {
-    let cellsCopy = null;
     const cells = board.paintCellAt(state.cells, x, y, String(selectedColor));
     if (cells === cellsCopy) {
       return;
