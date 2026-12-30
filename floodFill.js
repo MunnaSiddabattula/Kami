@@ -5,13 +5,13 @@ const floodFillRegion = function (cells, col, row, regionColor, pickedColor) {
     return cells;
   }
 
-  const i = row * board.cols + col;
+  const cell = row * board.cols + col;
 
-  if (cells[i] !== regionColor) {
+  if (cells[cell] !== regionColor) {
     return cells;
   }
 
-  let filled = cells.slice(0, i) + pickedColor + cells.slice(i + 1);
+  let filled = cells.slice(0, cell) + pickedColor + cells.slice(cell + 1);
   filled = floodFillRegion(filled, col + 1, row, regionColor, pickedColor);
   filled = floodFillRegion(filled, col - 1, row, regionColor, pickedColor);
   filled = floodFillRegion(filled, col, row + 1, regionColor, pickedColor);
@@ -27,13 +27,13 @@ const paintRegionAt = function (cells, x, y, pickedColor) {
     return null;
   }
 
-  const from = cells[row * board.cols + col];
+  const regionColor = cells[row * board.cols + col];
 
-  if (from === pickedColor) {
+  if (regionColor === pickedColor) {
     return null;
   }
 
-  return floodFillRegion(cells, col, row, from, pickedColor);
+  return floodFillRegion(cells, col, row, regionColor, pickedColor);
 };
 
 module.exports = {
