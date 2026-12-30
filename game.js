@@ -87,9 +87,11 @@ const createGame = function () {
   };
 
   const paintCellAt = function (x, y) {
-    let cellsCopy = 0;
+    let cellsCopy = null;
     const cells = board.paintCellAt(state.cells, x, y, String(selectedColor));
-    if (cells === cellsCopy) return;
+    if (cells === cellsCopy) {
+      return;
+    }
     cellsCopy = cells;
     state = { ...state, cells };
   };
