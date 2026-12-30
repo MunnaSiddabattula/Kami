@@ -1,7 +1,7 @@
 const board = require("./board");
 
 const floodFillRegion = function (cells, col, row, regionColor, pickedColor) {
-  if (!board.isInside(col, row)) {
+  if (!board.isInsideBoard(col, row)) {
     return cells;
   }
 
@@ -21,10 +21,10 @@ const floodFillRegion = function (cells, col, row, regionColor, pickedColor) {
 };
 
 const paintRegionAt = function (cells, x, y, pickedColor) {
-  const col = board.columnAt(x);
-  const row = board.rowAt(y);
+  const col = board.getColumnAt(x);
+  const row = board.getRowAt(y);
 
-  if (!board.isInside(col, row)) {
+  if (!board.isInsideBoard(col, row)) {
     return null;
   }
 

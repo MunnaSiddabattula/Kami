@@ -51,9 +51,9 @@ module.exports = {
   boardX,
   boardY,
   createBlankBoard,
-  isInside: isInsideBoard,
-  columnAt: getColumnAt,
-  rowAt: getRowAt,
+  isInsideBoard,
+  getColumnAt,
+  getRowAt,
   paintCellAt,
   getBoardBoundsWithBorder,
 };
