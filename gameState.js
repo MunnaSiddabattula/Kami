@@ -52,20 +52,41 @@ const movesText = function (state) {
   return "Moves " + state.moves + " / " + state.limit;
 };
 
-const getGameplayStatus = function (state, level, highestLevelNumber) {
+const rateDifficulty = function (state) {
+  const usedRatio = state.moves / state.limit;
+
+  if (usedRatio <= 0.5) {
+    return "Easy";
+  }
+
+  if (usedRatio <= 0.8) {
+    return "Medium";
+  }
+
+  return "Hard";
+};
+
+const getGameplayStatus = function (
+  state,
+  level,
+  highestLevelNumber,
+  playerName,
+) {
   if (isSolved(state.cells) && level === highestLevelNumber) {
-    return "All levels solved! R to replay.";
+    return playerName + ", all levels solved! R to replay.";
   }
 
   if (isSolved(state.cells)) {
-    return "Solved! Press N for next level.";
+    return (
+      playerName + ", solved (" + rateDifficulty(state) + ")! N for next level."
+    );
   }
 
   if (hasLost(state)) {
-    return "Out of moves! U undo, R restart";
+    return playerName + ", out of moves! U undo, R restart";
   }
 
-  return "Make the whole board one color.";
+  return playerName + ", make the whole board one color.";
 };
 
 module.exports = {

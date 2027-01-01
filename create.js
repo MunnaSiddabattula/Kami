@@ -12,8 +12,9 @@ const createLevelEditor = function (game, backToMenu) {
   let draftCells = "";
   let draftLimit = 4;
 
-  const start = function () {
+  const start = function (palette) {
     mode = modes.edit;
+    game.setPalette(palette);
     game.startBlank();
   };
 

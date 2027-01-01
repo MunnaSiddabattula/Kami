@@ -7,6 +7,19 @@ const gameState = require("./gameState");
 const renderer = require("./gameRenderer");
 
 const defaultLimit = 2;
+const defaultPalette = [0, 1, 2, 3, 4, 5];
+
+const colorsUsedIn = function (cells) {
+  const used = [];
+
+  for (let color = 0; color < defaultPalette.length; color = color + 1) {
+    if (cells.includes(String(color))) {
+      used.push(color);
+    }
+  }
+
+  return used;
+};
 
 const createScreen = function () {
   return {
@@ -37,13 +50,16 @@ const createGame = function () {
 
   let state = gameState.createState("", 0);
   let level = 0;
+  let playerName = "Player";
+  let palette = defaultPalette;
   let selectedColor = 0;
   let highestLevelNumber = builtInLevelCount + Object.keys(savedLevels).length;
 
   const selectPaletteColorAt = function (x) {
-    const number = Math.floor((x - board.boardX) / renderer.paletteWidth);
+    const offset = (x - board.boardX) * palette.length;
+    const number = Math.floor(offset / renderer.paletteTotalWidth);
 
-    if (number >= 0 && number < renderer.paletteCount) {
+    if (number >= 0 && number < palette.length) {
       selectedColor = number;
     }
   };
@@ -72,7 +88,7 @@ const createGame = function () {
       state.cells,
       x,
       y,
-      String(selectedColor),
+      String(palette[selectedColor]),
     );
 
     if (next === null) {
@@ -87,7 +103,12 @@ const createGame = function () {
   };
 
   const paintCellAt = function (x, y) {
-    const cells = board.paintCellAt(state.cells, x, y, String(selectedColor));
+    const cells = board.paintCellAt(
+      state.cells,
+      x,
+      y,
+      String(palette[selectedColor]),
+    );
     if (cells === state.cells) {
       return;
     }
@@ -126,6 +147,9 @@ const createGame = function () {
     if (!loadCells(found.cells, found.limit)) {
       return false;
     }
+
+    const used = colorsUsedIn(found.cells);
+    setPalette(used.length > 0 ? used : defaultPalette);
 
     level = levelNumber;
     return true;
@@ -181,6 +205,19 @@ const createGame = function () {
     return true;
   };
 
+  const setPalette = function (nextPalette) {
+    palette = nextPalette;
+    selectedColor = 0;
+  };
+
+  const resetPalette = function () {
+    setPalette(defaultPalette);
+  };
+
+  const setPlayerName = function (name) {
+    playerName = name;
+  };
+
   const update = function () {
     if (r.IsKeyPressed(r.KEY_R)) {
       loadLevel(level);
@@ -198,7 +235,7 @@ const createGame = function () {
   };
 
   const drawBoard = function () {
-    renderer.drawBoard(state.cells, colors, selectedColor);
+    renderer.drawBoard(state.cells, colors, selectedColor, palette);
   };
 
   const drawGameplay = function () {
@@ -208,6 +245,8 @@ const createGame = function () {
       highestLevelNumber,
       colors,
       selectedColor,
+      playerName,
+      palette,
     );
   };
 
@@ -217,6 +256,9 @@ const createGame = function () {
     drawGameplay,
     drawBoard,
     loadLevel,
+    setPalette,
+    resetPalette,
+    setPlayerName,
     startBlank,
     clearCells,
     loadCells,

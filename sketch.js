@@ -2,9 +2,13 @@ const r = require("raylib");
 const g = require("./game");
 const c = require("./create");
 const m = require("./menu");
+const s = require("./setupScreen");
+const cp = require("./colorPicker");
 
 const modes = {
   menu: "menu",
+  setup: "setup",
+  pick: "pick",
   play: "play",
   create: "create",
 };
@@ -14,6 +18,8 @@ const createSketch = function () {
   const game = g.createGame();
   const screen = game.screen;
   const menu = m.createMenu(screen.background, textColor);
+  const setup = s.createSetupScreen(screen.background, textColor);
+  const picker = cp.createColorPicker(screen.background, textColor);
 
   let mode = modes.menu;
 
@@ -28,15 +34,49 @@ const createSketch = function () {
     const choice = menu.update();
 
     if (choice === m.choices.play) {
-      game.loadLevel(1);
-      mode = modes.play;
+      setup.reset();
+      mode = modes.setup;
       return;
     }
 
     if (choice === m.choices.create) {
-      mode = modes.create;
-      editor.start();
+      picker.reset();
+      mode = modes.pick;
     }
+  };
+
+  const updatePick = function () {
+    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+      backToMenu();
+      return;
+    }
+
+    const palette = picker.update();
+
+    if (palette === null) {
+      return;
+    }
+
+    mode = modes.create;
+    editor.start(palette);
+  };
+
+  const updateSetup = function () {
+    if (r.IsKeyPressed(r.KEY_ESCAPE)) {
+      backToMenu();
+      return;
+    }
+
+    const choice = setup.update();
+
+    if (choice === null) {
+      return;
+    }
+
+    game.setPlayerName(choice.name);
+    game.resetPalette();
+    game.loadLevel(choice.startLevel);
+    mode = modes.play;
   };
 
   const start = function () {
@@ -52,6 +92,16 @@ const createSketch = function () {
   const update = function () {
     if (mode === modes.menu) {
       updateMenu();
+      return;
+    }
+
+    if (mode === modes.setup) {
+      updateSetup();
+      return;
+    }
+
+    if (mode === modes.pick) {
+      updatePick();
       return;
     }
 
@@ -74,6 +124,10 @@ const createSketch = function () {
 
     if (mode === modes.menu) {
       menu.draw();
+    } else if (mode === modes.setup) {
+      setup.draw();
+    } else if (mode === modes.pick) {
+      picker.draw();
     } else if (mode === modes.create) {
       editor.draw();
     } else {
