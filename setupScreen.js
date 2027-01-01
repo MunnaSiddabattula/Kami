@@ -7,7 +7,7 @@ const defaultName = "Player";
 
 const createSetupScreen = function (bgColor, textColor) {
   let name = "";
-  letselectedDifficulty = 0;
+  let selectedDifficulty = 0;
 
   const reset = function () {
     name = "";
