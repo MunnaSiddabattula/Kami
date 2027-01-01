@@ -7,11 +7,11 @@ const defaultName = "Player";
 
 const createSetupScreen = function (bgColor, textColor) {
   let name = "";
-  let selected = 0;
+  letselectedDifficulty = 0;
 
   const reset = function () {
     name = "";
-    selected = 0;
+    selectedDifficulty = 0;
   };
 
   const readName = function () {
@@ -30,11 +30,11 @@ const createSetupScreen = function (bgColor, textColor) {
     const count = difficulties.length;
 
     if (r.IsKeyPressed(r.KEY_DOWN)) {
-      selected = (selected + 1) % count;
+      selectedDifficulty = (selectedDifficulty + 1) % count;
     }
 
     if (r.IsKeyPressed(r.KEY_UP)) {
-      selected = (selected + count - 1) % count;
+      selectedDifficulty = (selectedDifficulty + count - 1) % count;
     }
   };
 
@@ -46,7 +46,7 @@ const createSetupScreen = function (bgColor, textColor) {
       return null;
     }
 
-    const label = difficulties[selected];
+    const label = difficulties[selectedDifficulty];
     const trimmed = name.trim();
 
     return {
@@ -68,7 +68,7 @@ const createSetupScreen = function (bgColor, textColor) {
 
     for (let i = 0; i < difficulties.length; i = i + 1) {
       const box = { x: 110, y: 376 + i * 56, width: 260, height: 44 };
-      const isSelected = i === selected;
+      const isSelected = i === selectedDifficulty;
 
       r.DrawRectangleRec(box, isSelected ? textColor : bgColor);
       r.DrawRectangleLinesEx(box, 2, textColor);

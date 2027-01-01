@@ -23,19 +23,19 @@ const tileBox = function (index) {
 
 const createColorPicker = function (bgColor, textColor) {
   const colors = levelData.createColors();
-  const picked = [];
+  const isColorPicked = [];
 
   const reset = function () {
     for (let i = 0; i < colorCount; i = i + 1) {
-      picked[i] = false;
+      isColorPicked[i] = false;
     }
   };
 
-  const pickedColors = function () {
+  const isColorPickedColors = function () {
     const result = [];
 
     for (let i = 0; i < colorCount; i = i + 1) {
-      if (picked[i]) {
+      if (isColorPicked[i]) {
         result.push(i);
       }
     }
@@ -59,7 +59,7 @@ const createColorPicker = function (bgColor, textColor) {
     const tile = clicked ? clickedTile(mouse) : -1;
 
     if (tile !== -1) {
-      picked[tile] = !picked[tile];
+      isColorPicked[tile] = !isColorPicked[tile];
     }
 
     const startClicked = clicked && r.CheckCollisionPointRec(mouse, startBox);
@@ -68,7 +68,7 @@ const createColorPicker = function (bgColor, textColor) {
       return null;
     }
 
-    const chosen = pickedColors();
+    const chosen = isColorPickedColors();
 
     if (chosen.length < minColors) {
       return null;
@@ -82,7 +82,7 @@ const createColorPicker = function (bgColor, textColor) {
 
     r.DrawRectangleRec(box, colors[index]);
 
-    if (!picked[index]) {
+    if (!isColorPicked[index]) {
       r.DrawRectangleLinesEx(box, 2, textColor);
       return;
     }
